@@ -16,6 +16,8 @@ class AssemblyAIManagerTest extends TestCase
         $app['config']->set('assemblyai.connections.eu', [
             'api_key' => 'eu-secret-key',
             'base_url' => 'https://api.eu.assemblyai.com',
+            'sync_base_url' => 'https://sync.eu.assemblyai.com',
+            'dictation_base_url' => 'https://dictation.eu.assemblyai.com',
             'timeout' => 90.0,
         ]);
 
@@ -27,6 +29,8 @@ class AssemblyAIManagerTest extends TestCase
         $this->assertInstanceOf(AssemblyAIClient::class, $euClient);
         $this->assertSame('eu-secret-key', $euClient->getConfig()->apiKey);
         $this->assertSame('https://api.eu.assemblyai.com', $euClient->getConfig()->baseUrl);
+        $this->assertSame('https://sync.eu.assemblyai.com', $euClient->getConfig()->syncBaseUrl);
+        $this->assertSame('https://dictation.eu.assemblyai.com', $euClient->getConfig()->dictationBaseUrl);
         $this->assertSame(90.0, $euClient->getConfig()->timeout);
     }
 

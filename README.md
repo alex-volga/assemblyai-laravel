@@ -73,6 +73,8 @@ ASSEMBLYAI_WEBHOOK_SECRET=your_custom_webhook_secret
 return [
     'api_key' => env('ASSEMBLYAI_API_KEY'),
     'base_url' => env('ASSEMBLYAI_BASE_URL', \AssemblyAI\Config::DEFAULT_BASE_URL),
+    'sync_base_url' => env('ASSEMBLYAI_SYNC_BASE_URL', \AssemblyAI\Config::DEFAULT_SYNC_BASE_URL),
+    'dictation_base_url' => env('ASSEMBLYAI_DICTATION_BASE_URL', \AssemblyAI\Config::DEFAULT_DICTATION_BASE_URL),
     'timeout' => (float) env('ASSEMBLYAI_TIMEOUT', 60.0),
     'poll_interval' => (int) env('ASSEMBLYAI_POLL_INTERVAL', 3),
     'poll_timeout' => (int) env('ASSEMBLYAI_POLL_TIMEOUT', 300),
@@ -118,7 +120,7 @@ use AssemblyAI\Enums\PiiSubstitution;
 
 $params = TranscriptParams::create('')
     // Speech Models (ordered list with automatic fallback) & Language
-    ->withSpeechModels([SpeechModel::Universal35Pro, SpeechModel::Universal2]) // Universal35Pro, Universal36ProPreview, Universal3Pro, Universal2
+    ->withSpeechModels([SpeechModel::AssemblyAIStt37, SpeechModel::Universal36Pro, SpeechModel::Universal2]) // AssemblyAIStt37, Universal36Pro, Universal35Pro, Universal2
     ->withLanguageCode('en_us')          // or ->withLanguageDetection(true)
     // Speaker Diarization
     ->withSpeakerLabels(enabled: true, speakersExpected: 2)
@@ -318,29 +320,34 @@ public function boot(): void
 
 ---
 
-### 5. LeMUR (LLM Intelligence over Audio)
+### 5. Sync Speech-to-Text & Dictation APIs
 
-Apply Large Language Models directly to your transcripts:
+Single-request transcription without polling (`sync()`) and transcription with LLM cleanup/rewrite (`dictation()`):
 
 ```php
+use AssemblyAI\Enums\RewriteMode;
+use AssemblyAI\Enums\SpeechModel;
 use AssemblyAI\Laravel\Facades\AssemblyAI;
-use AssemblyAI\Enums\LemurModel;
+use AssemblyAI\Parameters\DictationParams;
 
-// Ask questions about the transcript
-$qna = AssemblyAI::lemur()->questionAnswer([
-    'transcript_ids' => [$transcript->id],
-    'questions' => [
-        ['question' => 'What was the main outcome of the meeting?'],
-        ['question' => 'Who was assigned the follow-up tasks?'],
-    ],
-    'final_model' => LemurModel::Claude3_5_Sonnet,
-]);
+// Sync Speech-to-Text (up to 20 min / 256 MB in a single request)
+$sync = AssemblyAI::sync()->transcribe(
+    storage_path('app/audio/recording.mp3'),
+    model: SpeechModel::AssemblyAIStt37,
+);
 
-// Extract action items
-$actionItems = AssemblyAI::lemur()->actionItems([
-    'transcript_ids' => [$transcript->id],
-]);
+// Dictation API (transcription + LLM cleanup)
+$dictation = AssemblyAI::dictation()->transcribe(
+    storage_path('app/audio/note.wav'),
+    DictationParams::create()
+        ->withRewriteMode(RewriteMode::Smart)
+        ->withLlmInstruction('Format as a concise email'),
+);
+
+echo $dictation->llmResponse ?? $dictation->text;
 ```
+
+> **Note:** LeMUR (`AssemblyAI::lemur()`) is deprecated in `assemblyai-php` 1.4.0 (retired on March 31, 2026). Use Speech Understanding (`TranscriptParams::withSpeechUnderstanding()`, `withSummarization()`, `withTranslation()`, `withSpeakerIdentification()`, `withCustomFormatting()`) or Dictation LLM options instead.
 
 ---
 
@@ -353,6 +360,8 @@ Define additional connections in `config/assemblyai.php`:
     'eu' => [
         'api_key' => env('ASSEMBLYAI_EU_API_KEY'),
         'base_url' => \AssemblyAI\Config::EU_BASE_URL,
+        'sync_base_url' => \AssemblyAI\Config::EU_SYNC_BASE_URL,
+        'dictation_base_url' => \AssemblyAI\Config::EU_DICTATION_BASE_URL,
     ],
 ],
 ```

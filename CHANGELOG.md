@@ -5,6 +5,18 @@ All notable changes to `assemblyai-laravel` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-09
+
+### Added
+- Upgraded `alex-volga/assemblyai-php` SDK dependency to `^1.4`.
+- Added `sync_base_url` (`ASSEMBLYAI_SYNC_BASE_URL`) and `dictation_base_url` (`ASSEMBLYAI_DICTATION_BASE_URL`) options to `config/assemblyai.php` and `AssemblyAIManager::createClient()`.
+- Added `sync(): SyncResource` and `dictation(): DictationResource` methods to `AssemblyAIManager` and `AssemblyAI` facade PHPDoc.
+- Added Sync (`FakeSyncResource`, `queueSyncTranscript`, `assertSyncTranscribed`, `assertNothingSyncTranscribed`) and Dictation (`FakeDictationResource`, `queueDictationResponse`, `assertDictated`, `assertNothingDictated`) support to `AssemblyAIFake`.
+
+### Changed
+- Marked `AssemblyAIManager::lemur()` as `@deprecated` (LeMUR was retired on March 31, 2026).
+- Updated `README.md` with Sync Speech-to-Text, Dictation API, and updated `SpeechModel` examples.
+
 ## [1.2.0] - 2026-11-06
 
 ### Added

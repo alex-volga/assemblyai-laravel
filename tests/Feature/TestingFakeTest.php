@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AssemblyAI\Laravel\Tests\Feature;
 
+use AssemblyAI\Enums\RewriteMode;
 use AssemblyAI\Enums\SpeechModel;
 use AssemblyAI\Enums\SummaryEffort;
 use AssemblyAI\Enums\SummaryType;
@@ -11,7 +12,10 @@ use AssemblyAI\Enums\TranscriptStatus;
 use AssemblyAI\Laravel\Facades\AssemblyAI;
 use AssemblyAI\Laravel\Testing\AssemblyAIFake;
 use AssemblyAI\Laravel\Tests\TestCase;
+use AssemblyAI\Parameters\DictationParams;
 use AssemblyAI\Parameters\TranscriptParams;
+use AssemblyAI\ValueObjects\DictationResponse;
+use AssemblyAI\ValueObjects\SyncTranscript;
 use AssemblyAI\ValueObjects\Transcript;
 use PHPUnit\Framework\AssertionFailedError;
 
@@ -157,5 +161,63 @@ class TestingFakeTest extends TestCase
         $this->assertCount(1, $result->chapters);
         $this->assertSame('Introduction', $result->chapters[0]->headline);
         $this->assertSame('Intro summary text', $result->chapters[0]->summary);
+    }
+
+    public function test_fake_sync_transcribes_and_records(): void
+    {
+        $fake = AssemblyAI::fake();
+
+        AssemblyAI::assertNothingSyncTranscribed();
+
+        AssemblyAI::sync()->warm();
+        $result = AssemblyAI::sync()->transcribe(
+            audio: 'raw-audio-bytes',
+            config: ['language_code' => 'uk'],
+            model: SpeechModel::AssemblyAIStt37,
+        );
+
+        $this->assertInstanceOf(SyncTranscript::class, $result);
+        $this->assertSame(1, $fake->recordedSyncWarmCount());
+        $this->assertSame(1, $fake->recordedSyncTranscriptionsCount());
+
+        AssemblyAI::assertSyncTranscribed('raw-audio-bytes');
+        AssemblyAI::assertSyncTranscribed(
+            fn ($audio, $config, $model, $live) => $audio === 'raw-audio-bytes'
+                && ($config['language_code'] ?? null) === 'uk'
+                && $model === SpeechModel::AssemblyAIStt37
+                && $live === false,
+            1
+        );
+    }
+
+    public function test_fake_dictation_transcribes_and_records(): void
+    {
+        AssemblyAI::fake([
+            DictationResponse::fromArray([
+                'text' => 'raw dictation text',
+                'llm_response' => 'Clean dictation text.',
+                'confidence' => 0.99,
+            ]),
+        ]);
+
+        AssemblyAI::assertNothingDictated();
+
+        $params = DictationParams::create()
+            ->withRewriteMode(RewriteMode::Smart)
+            ->withLlmInstruction('Fix punctuation');
+
+        $result = AssemblyAI::dictation()->transcribeLive('live-audio-bytes', $params);
+
+        $this->assertInstanceOf(DictationResponse::class, $result);
+        $this->assertSame('raw dictation text', $result->text);
+        $this->assertSame('Clean dictation text.', $result->llmResponse);
+
+        AssemblyAI::assertDictated('live-audio-bytes');
+        AssemblyAI::assertDictated(
+            fn ($audio, $recordedParams, $live) => $audio === 'live-audio-bytes'
+                && $recordedParams instanceof DictationParams
+                && $live === true,
+            1
+        );
     }
 }

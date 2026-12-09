@@ -28,6 +28,8 @@ abstract class TestCase extends OrchestraTestCase
     {
         $app['config']->set('assemblyai.api_key', 'test_api_key_secret');
         $app['config']->set('assemblyai.base_url', 'https://api.assemblyai.com');
+        $app['config']->set('assemblyai.sync_base_url', 'https://sync.assemblyai.com');
+        $app['config']->set('assemblyai.dictation_base_url', 'https://dictation.assemblyai.com');
         $app['config']->set('assemblyai.timeout', 45.0);
         $app['config']->set('assemblyai.poll_interval', 2);
         $app['config']->set('assemblyai.poll_timeout', 120);

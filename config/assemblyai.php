@@ -29,6 +29,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Sync & Dictation Base URLs
+    |--------------------------------------------------------------------------
+    |
+    | Base URLs for the AssemblyAI Sync Speech-to-Text API and Dictation API.
+    | Regional endpoints (US / EU) are available on Config::*_SYNC_BASE_URL
+    | and Config::*_DICTATION_BASE_URL.
+    |
+    */
+    'sync_base_url' => env('ASSEMBLYAI_SYNC_BASE_URL', Config::DEFAULT_SYNC_BASE_URL),
+    'dictation_base_url' => env('ASSEMBLYAI_DICTATION_BASE_URL', Config::DEFAULT_DICTATION_BASE_URL),
+
+    /*
+    |--------------------------------------------------------------------------
     | HTTP Request Timeout
     |--------------------------------------------------------------------------
     |

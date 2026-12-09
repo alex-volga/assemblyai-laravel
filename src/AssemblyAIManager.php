@@ -7,9 +7,11 @@ namespace AssemblyAI\Laravel;
 use AssemblyAI\AssemblyAIClient;
 use AssemblyAI\Config;
 use AssemblyAI\Parameters\TranscriptParams;
+use AssemblyAI\Resources\DictationResource;
 use AssemblyAI\Resources\FileResource;
 use AssemblyAI\Resources\LemurResource;
 use AssemblyAI\Resources\RealtimeResource;
+use AssemblyAI\Resources\SyncResource;
 use AssemblyAI\Resources\TranscriptResource;
 use AssemblyAI\ValueObjects\Transcript;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
@@ -112,6 +114,8 @@ class AssemblyAIManager
             pollInterval: (int) ($config['poll_interval'] ?? Config::DEFAULT_POLL_INTERVAL),
             pollTimeout: (int) ($config['poll_timeout'] ?? Config::DEFAULT_POLL_TIMEOUT),
             additionalHeaders: $headers,
+            syncBaseUrl: (string) ($config['sync_base_url'] ?? Config::DEFAULT_SYNC_BASE_URL),
+            dictationBaseUrl: (string) ($config['dictation_base_url'] ?? Config::DEFAULT_DICTATION_BASE_URL),
         );
 
         return new AssemblyAIClient($clientConfig);
@@ -135,6 +139,8 @@ class AssemblyAIManager
 
     /**
      * Access the LeMUR resource.
+     *
+     * @deprecated LeMUR was deprecated on March 31, 2026. Use Speech Understanding or LLM Gateway instead.
      */
     public function lemur(): LemurResource
     {
@@ -147,6 +153,22 @@ class AssemblyAIManager
     public function realtime(): RealtimeResource
     {
         return $this->client()->realtime();
+    }
+
+    /**
+     * Access the Sync Speech-to-Text resource.
+     */
+    public function sync(): SyncResource
+    {
+        return $this->client()->sync();
+    }
+
+    /**
+     * Access the Dictation resource.
+     */
+    public function dictation(): DictationResource
+    {
+        return $this->client()->dictation();
     }
 
     /**
