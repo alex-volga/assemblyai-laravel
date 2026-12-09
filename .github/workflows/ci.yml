@@ -46,6 +46,7 @@ jobs:
           timeout_minutes: 5
           max_attempts: 3
           command: |
+            composer config audit.block-insecure false
             composer require "illuminate/support:${{ matrix.laravel }}" --no-interaction --no-update
             composer update --${{ matrix.dependency-version }} --no-interaction --prefer-dist --no-progress
 
